@@ -1,0 +1,29 @@
+services:
+  reviewer:
+    build: .
+    container_name: crewai-reviewer
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - TARGET_DIR=/app/task
+    volumes:
+      - ./task:/app/task:ro          # 挂载待审查代码（只读）
+      - ./outputs:/app/outputs       # 审查报告输出目录
+    command: python -c "
+from my_first_crew.main import run
+result = run()
+with open('/app/outputs/review_report.md', 'w', encoding='utf-8') as f:
+    f.write(str(result))
+print('Report saved to outputs/review_report.md')
+"
+
+  # 按需运行：docker compose run --rm review-one-file
+  review-one-file:
+    build: .
+    profiles: ["tools"]
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - TARGET_DIR=/app/task
+    volumes:
+      - ./task:/app/task:ro
+      - ./outputs:/app/outputs
+    entrypoint: ["python", "-m", "my_first_crew.main"]

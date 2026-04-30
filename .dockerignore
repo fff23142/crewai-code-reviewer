@@ -1,0 +1,17 @@
+.venv
+__pycache__
+*.pyc
+.git
+.github
+.env
+.env.local
+.env.example
+.idea
+.vscode
+*.swp
+.DS_Store
+Thumbs.db
+outputs
+logs
+*.md
+uv.lock

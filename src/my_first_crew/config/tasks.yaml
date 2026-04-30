@@ -1,0 +1,58 @@
+code_review_task:
+  description: >
+    1. 使用目录工具列出 task 文件夹中所有代码文件。
+       支持的扩展名：.py .js .ts .tsx .go .java .rs .rb .php .c .cpp .h
+    2. 对每个文件，尝试使用 read_utf8_file 工具读取内容。
+    3. **如果读取失败（返回 Error: ...），则跳过该文件，并在报告中注明"无法读取（编码问题）"。**
+    4. **根据文件扩展名自动识别编程语言**，并按照该语言的最佳实践进行审查。
+       - Python：检查类型提示、异常处理、列表推导式滥用、GIL 相关问题
+       - JavaScript/TypeScript：检查异步处理、内存泄漏、原型污染
+       - Go：检查错误处理、goroutine 泄漏、interface 设计
+       - Java：检查资源管理、线程安全、空指针风险
+       - Rust：检查 unsafe 使用、生命周期问题、panic vs Result
+    5. 输出一份按文件分组的汇总报告，标注每个文件的语言和主要问题。
+  expected_output: >
+    Markdown 格式的报告，包含：
+    - 审查的文件列表（含语言识别结果）
+    - 每个文件的关键发现（性能、逻辑、风格问题）
+    - 对于读取失败的文件，标注原因。
+  agent: code_reviewer
+
+style_check_task:
+  description: >
+    检查多语言代码的风格、命名规范、注释完整性。
+    根据文件扩展名应用对应的风格标准：
+    - .py → PEP8
+    - .js/.ts/.tsx → ESLint/Prettier 标准
+    - .go → Effective Go / gofmt
+    - .java → Google Java Style Guide
+    - .rs → rustfmt / Clippy 建议
+  expected_output: >
+    风格检查报告，列出每个文件不符合规范的地方，标注适用的风格标准。
+  agent: code_stylist
+
+security_audit_task:
+  description: >
+    审计多语言代码中的安全漏洞。
+    通用检查项：硬编码密钥/令牌、敏感信息泄露、路径遍历、不安全的随机数。
+    按语言专项检查：
+    - Python：eval/exec 使用、pickle 反序列化、subprocess 注入
+    - JavaScript/TypeScript：XSS、原型污染、eval 使用、npm 依赖风险
+    - Go：SQL 注入、命令注入、加密算法选择
+    - Java：反序列化漏洞、XXE、Log4Shell 模式
+    - Rust：unsafe 块审计、Cargo.lock 中的已知漏洞
+  expected_output: >
+    安全审计报告，按严重程度排列漏洞及修复建议，标注 CWE 编号。
+  agent: security_auditor
+
+report_summary_task:
+  description: >
+    整合前三份报告（代码审查、风格检查、安全审计），生成一份简洁、无冗余的最终总结报告。
+    报告须包含：
+    - 总体评分（A/B/C/D/F）
+    - 最关键问题的 Top 5 列表
+    - 各语言文件统计
+    - 改进建议优先级
+  expected_output: >
+    综合评估报告，突出最关键问题和整体评分。格式为 Markdown。
+  agent: report_summarizer
